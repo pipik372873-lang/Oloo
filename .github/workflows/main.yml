@@ -39,20 +39,24 @@ jobs:
       - name: Prepare main.py and buildozer.spec
         run: |
           cp JustBrowser.py main.py
-          buildozer init
-          cat << 'EOF' >> buildozer.spec
-
+          cat << 'EOF' > buildozer.spec
           [app]
           title = JustBrowser
           package.name = justbrowser
           package.domain = org.justbrowser
+          source.dir = .
+          source.include_exts = py,png,jpg,kv,atlas,html,json
+          version = 1.0
           requirements = python3==3.11.9,hostpython3==3.11.9,kivy==2.3.1,pyjnius,android
+          orientation = portrait
+          fullscreen = 0
           p4a.branch = develop
           android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE
           android.accept_sdk_license = True
           android.build_tools_version = 34.0.0
           android.api = 33
           android.minapi = 21
+          android.archs = arm64-v8a
 
           [buildozer]
           log_level = 2
