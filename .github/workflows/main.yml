@@ -10,10 +10,13 @@ jobs:
     runs-on: ubuntu-22.04
     container:
       image: ghcr.io/kivy/buildozer:latest
-      options: --user root
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Fix workspace permissions
+        run: |
+          sudo chown -R $(whoami):$(whoami) .
 
       - name: Prepare main.py and buildozer.spec
         run: |
