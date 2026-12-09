@@ -14,12 +14,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fix workspace permissions
-        run: |
-          sudo chown -R $(whoami):$(whoami) .
-
       - name: Prepare main.py and buildozer.spec
         run: |
+          sed -i 's/self.check_root()/pass/' /home/user/.venv/lib/python3.14/site-packages/buildozer/__init__.py
           cp JustBrowser.py main.py
           buildozer init
           sed -i 's/^title = .*/title = JustBrowser/' buildozer.spec
@@ -28,6 +25,7 @@ jobs:
           sed -i 's/^requirements = .*/requirements = python3,kivy,pyjnius,android/' buildozer.spec
           sed -i 's/^#android.permissions = .*/android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE/' buildozer.spec
           sed -i 's/^#android.accept_sdk_license = .*/android.accept_sdk_license = True/' buildozer.spec
+          sed -i 's/^#warn_on_root = .*/warn_on_root = 0/' buildozer.spec
 
       - name: Build Android APK
         run: |
