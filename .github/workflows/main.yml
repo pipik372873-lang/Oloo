@@ -36,6 +36,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer cython==0.29.36 virtualenv
 
+      - name: Pre-install Android SDK Build-Tools 34.0.0
+        run: |
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_DIR"
+          cp -r /usr/local/lib/android/sdk/cmdline-tools "$SDK_DIR/"
+          mkdir -p "$SDK_DIR/tools"
+          ln -s "$SDK_DIR/cmdline-tools/latest/bin" "$SDK_DIR/tools/bin" 2>/dev/null || ln -s "$SDK_DIR/cmdline-tools/16.0/bin" "$SDK_DIR/tools/bin"
+          yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses > /dev/null
+          "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-33" "build-tools;34.0.0"
+
       - name: Prepare main.py and buildozer.spec
         run: |
           cp JustBrowser.py main.py
@@ -53,7 +63,6 @@ jobs:
           p4a.branch = develop
           android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE
           android.accept_sdk_license = True
-          android.build_tools_version = 34.0.0
           android.api = 33
           android.minapi = 21
           android.archs = arm64-v8a
