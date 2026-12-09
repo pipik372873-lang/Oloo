@@ -26,13 +26,14 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'tools platform-tools build-tools;34.0.0 platforms;android-33'
+          packages: 'platform-tools build-tools;34.0.0 platforms;android-33'
 
       - name: Link legacy tools path for Buildozer
         run: |
-          if [ ! -d "$ANDROID_SDK_ROOT/tools" ] && [ -d "$ANDROID_SDK_ROOT/cmdline-tools/latest" ]; then
-            sudo ln -s "$ANDROID_SDK_ROOT/cmdline-tools/latest" "$ANDROID_SDK_ROOT/tools"
-          fi
+          CMD_BIN=$(find "$ANDROID_SDK_ROOT/cmdline-tools" -maxdepth 2 -name "bin" | head -n 1)
+          CMD_DIR=$(dirname "$CMD_BIN")
+          sudo rm -rf "$ANDROID_SDK_ROOT/tools"
+          sudo ln -s "$CMD_DIR" "$ANDROID_SDK_ROOT/tools"
 
       - name: Install system dependencies
         run: |
