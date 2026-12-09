@@ -8,6 +8,9 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-22.04
+    container:
+      image: ghcr.io/kivy/buildozer:latest
+      options: --user root
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -15,7 +18,6 @@ jobs:
       - name: Prepare main.py and buildozer.spec
         run: |
           cp JustBrowser.py main.py
-          pip install buildozer
           buildozer init
           sed -i 's/^title = .*/title = JustBrowser/' buildozer.spec
           sed -i 's/^package.name = .*/package.name = justbrowser/' buildozer.spec
@@ -24,16 +26,13 @@ jobs:
           sed -i 's/^#android.permissions = .*/android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE/' buildozer.spec
           sed -i 's/^#android.accept_sdk_license = .*/android.accept_sdk_license = True/' buildozer.spec
 
-      - name: Build with Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: master
+      - name: Build Android APK
+        run: |
+          buildozer android debug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: JustBrowser-Android
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
           
